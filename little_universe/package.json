@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "node cloud/build.mjs && node --test"
   },
   "engines": {"node": ">=24"}
 }

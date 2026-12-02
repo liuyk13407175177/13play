@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dir=path.dirname(fileURLToPath(import.meta.url)),root=path.dirname(dir);
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const assets={HTML:read('public/index.html'),CSS:read('public/style.css'),APP:read('public/app.js'),WORLD:JSON.parse(read('worlds/001.json')),CP:JSON.parse(read('worlds/cp.json')),PROMPTS:read('PROMPTS.md')};
+const header=Object.entries(assets).map(([k,v])=>`const ${k}=${JSON.stringify(v)};`).join('\n');
+fs.mkdirSync(path.join(dir,'dist'),{recursive:true});
+fs.writeFileSync(path.join(dir,'dist/worker.js'),header+'\n'+fs.readFileSync(path.join(dir,'worker.src.js'),'utf8'));
+console.log('Built cloud/dist/worker.js');

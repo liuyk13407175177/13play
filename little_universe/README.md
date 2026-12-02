@@ -5,6 +5,10 @@
 
 本文件夹现在包含一个可独立运行的本地单用户网页应用。原始规格仍保留在其余 Markdown 与 `worlds/` 中。需要 **Node.js 24 或更新版本**（使用内置 SQLite），无需安装 npm 依赖。
 
+## 手机游玩
+
+打开 [星光里的小小家线上版](https://little-universe-mobile.k13407175177.workers.dev/)。线上版由 Cloudflare Workers 和 D1 托管，GitHub 仓库存放源码。它支持剧情、存档、笔记、论坛与独立 API 配置；默认仍是免费模拟模式。线上版的存档按浏览器的安全 Cookie 隔离，换手机或清除浏览器数据前请先在“世界存档”导出 JSON，再到新设备导入。线上版源码和数据库结构位于 [`cloud/`](cloud/)。
+
 ```bash
 cd little_universe
 cp .env.example .env
