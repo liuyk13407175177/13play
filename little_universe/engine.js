@@ -149,6 +149,33 @@ export async function archaeology(store,saveId,query) {
   }catch(e){db.exec('ROLLBACK');throw e;}
   return searchPosts(db,saveId,{q,from:query.from,to:query.to});
 }
+export function initialRoutesReady(db) {
+  const routes=db.prepare("SELECT r.task,p.adapter,p.enabled,p.secret FROM routes r JOIN profiles p ON p.id=r.profile_id WHERE r.task IN ('story','forum')").all();
+  return routes.length===2 && routes.every(x=>x.adapter!=='mock' && x.enabled && x.secret);
+}
+function seedPublicForum(db,saveId) {
+  if(searchPosts(db,saveId,{q:'出道'}).length)return;
+  const save=db.prepare('SELECT clock FROM saves WHERE id=?').get(saveId),fact=publicFacts(db,saveId,save.clock).find(x=>x.id==='debut');
+  if(!fact)return;
+  const posts=mockPosts('出道',save.clock,[fact]);
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for(const post of posts){const postId=id();db.prepare('INSERT INTO posts(id,save_id,author_id,title,body,published_at,generated_at,cp_tags,disclosure_ids,query_key) VALUES(?,?,?,?,?,?,?,?,?,?)').run(postId,saveId,post.author_id,post.title,post.body,post.published_at,new Date().toISOString(),j([]),j([]),'出道');db.prepare('INSERT INTO posts_fts(id,save_id,title,body) VALUES(?,?,?,?)').run(postId,saveId,post.title,post.body);}
+    db.exec('COMMIT');
+  } catch(e){db.exec('ROLLBACK');throw e;}
+}
+export async function initializeSave(store,saveId) {
+  const {db}=store,save=db.prepare('SELECT * FROM saves WHERE id=?').get(saveId);if(!save)throw new Error('存档不存在');
+  if(!initialRoutesReady(db))return {status:'not_ready',state:state(db,saveId)};
+  if(db.prepare("SELECT 1 FROM facts WHERE save_id=? AND kind='initialization' LIMIT 1").get(saveId))return {status:'already',state:state(db,saveId)};
+  if(!db.prepare('SELECT 1 FROM turns WHERE save_id=? LIMIT 1').get(saveId))await play(store,saveId,{request_id:`opening-${saveId}`,revision:save.revision,action:'星星醒来，看看家里这个平常的早晨',mode:'moment'});
+  const event=db.prepare("SELECT * FROM events WHERE save_id=? AND visibility='player' ORDER BY start LIMIT 1").get(saveId);
+  if(event && !db.prepare("SELECT 1 FROM facts WHERE save_id=? AND kind='album' AND source_event=?").get(saveId,event.id))addFact(db,saveId,'album',event.summary,event.start,event.id,null,{title:'家的第一页',format:'text'});
+  if(!searchPosts(db,saveId,{q:'出道'}).length)await archaeology(store,saveId,{q:'出道'});
+  if(!searchPosts(db,saveId,{q:'出道'}).length)seedPublicForum(db,saveId);
+  addFact(db,saveId,'initialization','首批开局内容已生成',new Date().toISOString(),null,null,{version:1});
+  return {status:'created',state:state(db,saveId)};
+}
 function mockPosts(q,until,facts) {const fact=facts[0],at=new Date(Math.min(new Date(until).getTime(),new Date(fact.public_at).getTime()+86400000));if(q.includes('恋情')||q.includes('婚')||q.includes('孩子')) return [];return [0,1,2,3,4].map((n)=>({title:[`翻到这段公开资料：${q}`,`关于${q}的小记录`,`存档一下那天的消息`,`有人记得这个日期吗？`,`整理公开时间线`][n],body:`公开资料显示：${fact.summary}${n===3?' 其他细节暂时没有公开依据，先不猜测。':''}`,author_id:['纸飞机','冬日茶杯','银河底片','小灯泡','档案夹'][n],published_at:new Date(at.getTime()+n*60000).toISOString(),cp_tags:[],disclosure_ids:fact.id==='debut'?[]:[fact.id],comments:[]}));}
 export function comments(db,postId,offset=0) {return db.prepare('SELECT * FROM comments WHERE post_id=? ORDER BY published_at LIMIT 20 OFFSET ?').all(postId,Math.max(0,Number(offset)||0));}
 export function bookmark(db,saveId,postId,on) {if(!db.prepare('SELECT 1 FROM posts WHERE id=? AND save_id=?').get(postId,saveId)) throw new Error('帖子不存在');if(on)db.prepare('INSERT OR IGNORE INTO bookmarks(save_id,post_id) VALUES(?,?)').run(saveId,postId);else db.prepare('DELETE FROM bookmarks WHERE save_id=? AND post_id=?').run(saveId,postId);}

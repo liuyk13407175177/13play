@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openStore, encodeSecret, TASKS, id, j } from './db.js';
 import { configView, checkUrl } from './providers.js';
-import { seedWorld, worlds, addWorld, createSave, saveList, state, play, searchPosts, archaeology, comments, bookmark, exportSave, importSave, cp } from './engine.js';
+import { seedWorld, worlds, addWorld, createSave, saveList, state, play, initializeSave, searchPosts, archaeology, comments, bookmark, exportSave, importSave, cp } from './engine.js';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const store=openStore(path.resolve(root,process.env.DATA_DIR||'data'));
@@ -46,6 +46,7 @@ async function api(req,res,url){
   if(method==='GET'&&!op)return json(res,200,state(db,saveId));
   if(method==='GET'&&op==='export')return json(res,200,exportSave(db,saveId));
   if(method==='POST'&&op==='turn')return json(res,200,await play(store,saveId,await body(req)));
+  if(method==='POST'&&op==='initialize')return json(res,200,await initializeSave(store,saveId));
   if(method==='GET'&&op==='posts')return json(res,200,searchPosts(db,saveId,Object.fromEntries(url.searchParams)));
   if(method==='POST'&&op==='archaeology')return json(res,200,await archaeology(store,saveId,await body(req)));
   if(method==='GET'&&op.startsWith('posts/')&&op.endsWith('/comments'))return json(res,200,comments(db,op.split('/')[1],url.searchParams.get('offset')));
