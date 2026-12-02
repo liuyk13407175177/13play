@@ -1,0 +1,110 @@
+{
+  "aliases": {
+    "崔然竣": [
+      "崔连准"
+    ],
+    "崔杋圭": [
+      "崔范奎"
+    ],
+    "姜太显": [
+      "姜泰现"
+    ]
+  },
+  "pairs": [
+    {
+      "members": [
+        "崔秀彬",
+        "崔然竣"
+      ],
+      "name": "彬准",
+      "reverse": "准彬",
+      "reverse_status": "confirmed"
+    },
+    {
+      "members": [
+        "崔然竣",
+        "崔杋圭"
+      ],
+      "name": "准奎",
+      "reverse": "奎准",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "崔然竣",
+        "姜太显"
+      ],
+      "name": "竣显",
+      "reverse": "显竣",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "崔秀彬",
+        "崔杋圭"
+      ],
+      "name": "彬奎",
+      "reverse": "奎彬",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "崔秀彬",
+        "姜太显"
+      ],
+      "name": "冰点",
+      "reverse": null,
+      "reverse_status": "unknown"
+    },
+    {
+      "members": [
+        "崔秀彬",
+        "休宁凯"
+      ],
+      "name": "彬凯",
+      "reverse": "凯彬",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "姜太显",
+        "崔杋圭"
+      ],
+      "name": "泰奎",
+      "reverse": "奎现",
+      "reverse_status": "confirmed"
+    },
+    {
+      "members": [
+        "休宁凯",
+        "崔杋圭"
+      ],
+      "name": "宁奎",
+      "reverse": "奎宁",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "休宁凯",
+        "姜太显"
+      ],
+      "name": "休显",
+      "reverse": "显休",
+      "reverse_status": "candidate"
+    },
+    {
+      "members": [
+        "崔然竣",
+        "休宁凯"
+      ],
+      "name": null,
+      "reverse": null,
+      "reverse_status": "unknown"
+    }
+  ],
+  "deprecated_search_aliases": {
+    "显奎": "泰奎",
+    "休奎": "宁奎"
+  },
+  "rule": "候选逆位仅用于搜索，不当作已确认惯用名；所有CP标签与实际关系独立。"
+}
